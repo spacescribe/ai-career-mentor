@@ -1,41 +1,67 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class Profile(BaseModel):
-    target_role: str | None = None
-    timeline: str | None = None
-    current_role: str | None = None
-    experience_depth: str | None = None
-    strengths: list[str] = Field(default_factory=list)
-    weaknesses: list[str] = Field(default_factory=list)
-    projects: list[str] = Field(default_factory=list)
-    interview_focus: str | None = None
+class StrictSchemaModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
 
-class Gaps(BaseModel):
-    strengths: list[str] = Field(default_factory=list)
-    criticalGaps: list[str] = Field(default_factory=list)
-    mediumGaps: list[str] = Field(default_factory=list)
-    optionalEnhancements: list[str] = Field(default_factory=list)
+class Profile(StrictSchemaModel):
+    target_role: str | None
+    timeline: str | None
+    current_role: str | None
+    experience_depth: str | None
+    strengths: list[str]
+    weaknesses: list[str]
+    projects: list[str]
+    interview_focus: str | None
+
+    @classmethod
+    def empty(cls) -> "Profile":
+        return cls(
+            target_role=None,
+            timeline=None,
+            current_role=None,
+            experience_depth=None,
+            strengths=[],
+            weaknesses=[],
+            projects=[],
+            interview_focus=None,
+        )
 
 
-class RoadmapItem(BaseModel):
+class Gaps(StrictSchemaModel):
+    strengths: list[str]
+    criticalGaps: list[str]
+    mediumGaps: list[str]
+    optionalEnhancements: list[str]
+
+    @classmethod
+    def empty(cls) -> "Gaps":
+        return cls(
+            strengths=[],
+            criticalGaps=[],
+            mediumGaps=[],
+            optionalEnhancements=[],
+        )
+
+
+class RoadmapItem(StrictSchemaModel):
     week: int
     focus: str
     outcome: str
     deliverable: str
 
 
-class MentorState(BaseModel):
-    profile: Profile = Field(default_factory=Profile)
-    gaps: Gaps = Field(default_factory=Gaps)
+class MentorState(StrictSchemaModel):
+    profile: Profile = Field(default_factory=Profile.empty)
+    gaps: Gaps = Field(default_factory=Gaps.empty)
     roadmap: list[RoadmapItem] = Field(default_factory=list)
     interviewPrompt: str = ""
 
 
-class MentorTurn(BaseModel):
+class MentorTurn(StrictSchemaModel):
     assistantMessage: str
     completed: bool
     profile: Profile
@@ -44,7 +70,7 @@ class MentorTurn(BaseModel):
     interviewPrompt: str
 
 
-class InterviewFeedback(BaseModel):
+class InterviewFeedback(StrictSchemaModel):
     clarity: int = Field(ge=1, le=10)
     technicalDepth: int = Field(ge=1, le=10)
     overall: int = Field(ge=1, le=10)
@@ -52,7 +78,7 @@ class InterviewFeedback(BaseModel):
     improvements: list[str] = Field(min_length=2, max_length=5)
 
 
-class SessionRecord(BaseModel):
+class SessionRecord(StrictSchemaModel):
     id: str
     created_at: str
     messages: list[dict[str, str]] = Field(default_factory=list)
@@ -60,7 +86,7 @@ class SessionRecord(BaseModel):
     completed: bool = False
 
 
-class StartSessionResponse(BaseModel):
+class StartSessionResponse(StrictSchemaModel):
     sessionId: str
     assistantMessage: str
     completed: bool
@@ -70,7 +96,7 @@ class StartSessionResponse(BaseModel):
     interviewPrompt: str
 
 
-class ChatRequest(BaseModel):
+class ChatRequest(StrictSchemaModel):
     sessionId: str
     message: str
 
@@ -79,10 +105,10 @@ class ChatResponse(StartSessionResponse):
     pass
 
 
-class InterviewRequest(BaseModel):
+class InterviewRequest(StrictSchemaModel):
     sessionId: str
     answer: str
 
 
-class InterviewResponse(BaseModel):
+class InterviewResponse(StrictSchemaModel):
     feedback: InterviewFeedback

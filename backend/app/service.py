@@ -12,99 +12,6 @@ from .schemas import (
     StartSessionResponse,
 )
 
-
-MENTOR_TURN_SCHEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "properties": {
-        "assistantMessage": {"type": "string"},
-        "completed": {"type": "boolean"},
-        "profile": {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "target_role": {"type": ["string", "null"]},
-                "timeline": {"type": ["string", "null"]},
-                "current_role": {"type": ["string", "null"]},
-                "experience_depth": {"type": ["string", "null"]},
-                "strengths": {"type": "array", "items": {"type": "string"}},
-                "weaknesses": {"type": "array", "items": {"type": "string"}},
-                "projects": {"type": "array", "items": {"type": "string"}},
-                "interview_focus": {"type": ["string", "null"]},
-            },
-            "required": [
-                "target_role",
-                "timeline",
-                "current_role",
-                "experience_depth",
-                "strengths",
-                "weaknesses",
-                "projects",
-                "interview_focus",
-            ],
-        },
-        "gaps": {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "strengths": {"type": "array", "items": {"type": "string"}},
-                "criticalGaps": {"type": "array", "items": {"type": "string"}},
-                "mediumGaps": {"type": "array", "items": {"type": "string"}},
-                "optionalEnhancements": {"type": "array", "items": {"type": "string"}},
-            },
-            "required": ["strengths", "criticalGaps", "mediumGaps", "optionalEnhancements"],
-        },
-        "roadmap": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "additionalProperties": False,
-                "properties": {
-                    "week": {"type": "integer"},
-                    "focus": {"type": "string"},
-                    "outcome": {"type": "string"},
-                    "deliverable": {"type": "string"},
-                },
-                "required": ["week", "focus", "outcome", "deliverable"],
-            },
-        },
-        "interviewPrompt": {"type": "string"},
-    },
-    "required": [
-        "assistantMessage",
-        "completed",
-        "profile",
-        "gaps",
-        "roadmap",
-        "interviewPrompt",
-    ],
-}
-
-
-INTERVIEW_FEEDBACK_SCHEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "properties": {
-        "clarity": {"type": "integer", "minimum": 1, "maximum": 10},
-        "technicalDepth": {"type": "integer", "minimum": 1, "maximum": 10},
-        "overall": {"type": "integer", "minimum": 1, "maximum": 10},
-        "strengths": {
-            "type": "array",
-            "items": {"type": "string"},
-            "minItems": 2,
-            "maxItems": 4,
-        },
-        "improvements": {
-            "type": "array",
-            "items": {"type": "string"},
-            "minItems": 2,
-            "maxItems": 5,
-        },
-    },
-    "required": ["clarity", "technicalDepth", "overall", "strengths", "improvements"],
-}
-
-
 class MentorService:
     def __init__(self) -> None:
         self.client = OpenRouterClient()
@@ -156,7 +63,7 @@ class MentorService:
         turn = await self.client.complete_json(
             messages=self._mentor_messages(session),
             schema_name="mentor_turn",
-            schema=MENTOR_TURN_SCHEMA,
+            schema=MentorTurn.model_json_schema(),
             response_model=MentorTurn,
             temperature=0.3,
             max_tokens=1800,
@@ -188,7 +95,7 @@ class MentorService:
         turn = await self.client.complete_json(
             messages=self._mentor_messages(session),
             schema_name="mentor_turn",
-            schema=MENTOR_TURN_SCHEMA,
+            schema=MentorTurn.model_json_schema(),
             response_model=MentorTurn,
             temperature=0.3,
             max_tokens=1800,
@@ -235,7 +142,7 @@ class MentorService:
                 },
             ],
             schema_name="interview_feedback",
-            schema=INTERVIEW_FEEDBACK_SCHEMA,
+            schema=InterviewFeedback.model_json_schema(),
             response_model=InterviewFeedback,
             temperature=0.2,
             max_tokens=1000,
